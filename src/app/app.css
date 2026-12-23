@@ -1,0 +1,10 @@
+.actions { white-space: nowrap; }
+.actions button { margin-right: 4px; }
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.5);
+  display: grid;
+  place-items: center;
+}
+.popup { width: min(400px, 90vw); }
