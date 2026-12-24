@@ -1,3 +1,4 @@
+import { AuthService } from './app/auth.service';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Component, inject, signal } from '@angular/core';
@@ -24,7 +25,38 @@ export class App {
   toDelete = signal<License | null>(null);
   error = signal('');
 
-  constructor() { this.load(); }
+    auth = inject(AuthService);
+  username = '';
+  password = '';
+
+  constructor() { if (this.auth.loggedIn()) this.load(); }
+
+  login() {
+    this.error.set('');
+    this.auth.login(this.username, this.password).subscribe({
+      next: () => { this.password = ''; this.load(); },
+      error: e => this.error.set(e.error?.detail ?? 'Cannot reach the server.'),
+    });
+  }
+    email = '';
+  registering = false;
+
+  register() {
+    this.error.set('');
+    this.auth.register(this.username, this.email, this.password).subscribe({
+      next: () => { this.registering = false; this.login(); },
+      error: e => this.error.set(e.status === 0 ? 'Cannot reach the server.'
+        : Object.values(e.error).flat().join(' ')),
+    });
+  }
+  
+  logout() {
+    this.auth.logout();
+    this.licenses.set([]);
+    this.selected.set(null);
+    this.toDelete.set(null);
+    this.reset();
+  }
 
   load() {
     this.api.getLicenses().subscribe({

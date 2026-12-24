@@ -1,11 +1,30 @@
+@if (!auth.loggedIn()) {
+<form class="login card card-body" (ngSubmit)="registering ? register() : login()">
+  <h1 class="h4">License Management</h1>
+  @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+  <label class="form-label" for="username">Username</label>
+  <input class="form-control mb-3" id="username" name="username" [(ngModel)]="username" required>
+  @if (registering) {
+  <label class="form-label" for="email">Email</label>
+  <input class="form-control mb-3" id="email" type="email" name="email" [(ngModel)]="email" required>
+  }
+  <label class="form-label" for="password">Password</label>
+  <input class="form-control mb-3" id="password" type="password" name="password" [(ngModel)]="password" required>
+  <button class="btn btn-primary" type="submit">{{ registering ? 'Register' : 'Log in' }}</button>
+  <button class="btn btn-link mt-2" type="button" (click)="registering = !registering; error.set('')">
+    {{ registering ? 'Back to login' : 'Create an account' }}
+  </button>
+</form>
+} @else {
+<header class="topbar">
+  <span>License Management</span>
+  <button type="button" class="btn btn-sm btn-light" (click)="logout()">Log out</button>
+</header>
 <div class="container py-4">
-  <h1 class="h3 mb-4">License Management System</h1>
   @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
 
-
-
- 
   <section class="mb-5">
+    
     
     <div class="table-responsive">
       <table class="table table-striped table-bordered bg-white align-middle">
@@ -34,6 +53,7 @@
               <button type="button" class="btn btn-sm btn-success" (click)="edit(l)">Edit</button>
               <button type="button" class="btn btn-sm btn-danger" (click)="toDelete.set(l)">Delete</button>
               <button type="button" class="btn btn-outline-primary" (click)="downloadPdf()">Download PDF</button>
+    
             </td>
           </tr>
           } @empty {
@@ -144,3 +164,4 @@
   </div>
   }
 </div>
+}
