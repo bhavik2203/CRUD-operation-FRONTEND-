@@ -1,3 +1,5 @@
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { License, LicenseService } from './app/license.service';
@@ -56,6 +58,17 @@ export class App {
       },
       error: e => { this.toDelete.set(null); this.fail(e); },
     });
+  }
+   downloadPdf() {
+    const doc = new jsPDF();
+    doc.text('License Report', 14, 15);
+    autoTable(doc, {
+      startY: 22,
+      head: [['License ID', 'Software', 'Employee', 'Type', 'Expiry', 'Status']],
+      body: this.licenses().map(l => [l.license_id, l.software_name, l.assigned_employee,
+        l.license_type, l.expiry_date, l.status]),
+    });
+    doc.save('licenses.pdf');
   }
 
   private fail(e: { status: number; error: unknown }) {
